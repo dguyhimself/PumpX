@@ -1,0 +1,3296 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>PumpForge - Create & Launch</title>
+        <style>
+            @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
+            :root {
+                --background-primary: #0a0a0a;
+                --background-secondary: rgba(
+                    24,
+                    24,
+                    27,
+                    var(--tw-bg-opacity, 1)
+                );
+                --background-tertiary: #1a1a1a;
+                --border-color: #2d2d2d;
+                --border-color-light: #404040;
+                --text-primary: rgba(255, 255, 255, var(--tw-text-opacity, 1));
+                --text-secondary: #a0a0a0;
+                --text-tertiary: #525252;
+                --accent-green: #25c38e;
+                --accent-green-hover: #1fa87a;
+                --font-family: "Poppins", "Inter", sans-serif;
+                --container-padding: 40px;
+            }
+
+            * {
+                box-sizing: border-box;
+                margin: 0;
+                padding: 0;
+            }
+
+            html,
+            body {
+                min-height: 100%;
+            }
+
+            body {
+                font-family: var(--font-family);
+                background-color: rgba(15, 15, 18, var(--tw-bg-opacity, 1));
+                color: var(--text-primary);
+                display: flex;
+                flex-direction: column;
+            }
+
+            .icon {
+                width: 20px;
+                height: 20px;
+                stroke: var(--text-secondary);
+                fill: none;
+                stroke-width: 1.5;
+                stroke-linecap: round;
+                stroke-linejoin: round;
+                transition: stroke 0.2s ease;
+            }
+
+            .app-container {
+                flex: 1;
+                max-width: 1440px;
+                width: 100%;
+                margin: 0 auto;
+                padding: 0 var(--container-padding);
+            }
+            /* --- Styles for Header Balance Display --- */
+            .user-menu-toggle {
+                gap: 0; /* Remove default gap */
+            }
+            .wallet-info-header {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                padding-right: 12px;
+            }
+            .header-balance {
+                display: none; /* Hidden by default, shown when connected */
+                align-items: center;
+                gap: 6px;
+                font-weight: 600;
+                color: var(--text-primary);
+                padding-left: 12px;
+                border-left: 1px solid var(--border-color);
+            }
+            .header-balance .icon {
+                width: 14px;
+                height: 14px;
+                color: #9945ff; /* Solana gradient color */
+            }
+            .user-menu.connected .header-balance {
+                display: flex; /* Show when wallet is connected */
+            }
+
+            /* --- Style for loading state on withdraw button --- */
+            .modal-withdraw-btn:disabled {
+                background-color: var(--background-tertiary);
+                color: var(--text-tertiary);
+                cursor: not-allowed;
+            }
+
+            .main-header {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                padding: 20px 0;
+                border-bottom: 1px solid var(--border-color);
+                margin-bottom: 40px;
+            }
+            .header-left {
+                display: flex;
+                align-items: center;
+                gap: 40px;
+            }
+            .header-logo {
+                font-size: 1.5rem;
+                font-weight: 700;
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                color: var(--text-primary);
+                text-decoration: none;
+            }
+
+            .header-nav {
+                display: flex;
+                gap: 24px;
+            }
+            .header-nav a {
+                color: var(--text-secondary);
+                text-decoration: none;
+                font-weight: 500;
+                font-size: 0.95rem;
+                transition: color 0.2s ease;
+                position: relative;
+                padding-bottom: 4px;
+            }
+            .header-nav a:hover {
+                color: var(--text-primary);
+            }
+            .header-nav a.active-nav {
+                color: var(--accent-green);
+                font-weight: 600;
+            }
+            .header-nav a.active-nav::after {
+                content: "";
+                position: absolute;
+                bottom: -23px;
+                left: 0;
+                right: 0;
+                height: 2px;
+                background-color: var(--accent-green);
+            }
+            .header-right {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+            }
+
+            .user-menu {
+                position: relative;
+            }
+            .user-menu-toggle {
+                display: flex;
+                align-items: center;
+                background-color: var(--background-secondary);
+                padding: 8px 12px;
+                border-radius: 8px;
+                cursor: pointer;
+                font-weight: 500;
+                border: 1px solid var(--border-color);
+                transition: background-color 0.2s ease;
+            }
+            .user-menu-toggle:hover {
+                background-color: #202020;
+            }
+            .user-menu-toggle .icon {
+                margin-right: 8px;
+                stroke: var(--accent-green);
+            }
+            .status-dot {
+                width: 8px;
+                height: 8px;
+                background-color: var(--text-tertiary);
+                border-radius: 50%;
+                margin-right: 8px;
+                transition:
+                    background-color 0.3s ease,
+                    opacity 0.3s ease;
+            }
+            .user-menu.connected .user-menu-toggle .status-dot {
+                background-color: var(--accent-green);
+            }
+            .user-menu .dropdown-arrow {
+                stroke: var(--text-secondary);
+                transition: transform 0.3s ease;
+                margin-left: 8px;
+            }
+            .user-menu .user-menu-toggle.open .dropdown-arrow {
+                transform: rotate(180deg);
+            }
+
+            .wallet-dropdown {
+                position: absolute;
+                top: calc(100% + 10px);
+                right: 0;
+                width: 280px;
+                background-color: #18181b;
+                border: 1px solid var(--border-color);
+                border-radius: 8px;
+                z-index: 100;
+                opacity: 0;
+                visibility: hidden;
+                transform: translateY(-10px);
+                transition:
+                    opacity 0.3s ease,
+                    transform 0.3s ease,
+                    visibility 0.3s;
+            }
+            .wallet-dropdown.open {
+                opacity: 1;
+                visibility: visible;
+                transform: translateY(0);
+            }
+            .wallet-dropdown-header {
+                padding: 16px;
+                border-bottom: 1px solid var(--border-color);
+            }
+            .wallet-balance {
+                font-size: 1.5rem;
+                font-weight: 700;
+            }
+            .wallet-address-short {
+                font-size: 0.9rem;
+                color: var(--text-secondary);
+            }
+            .wallet-dropdown-body {
+                padding: 8px;
+            }
+            .wallet-dropdown-option {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                padding: 12px;
+                border-radius: 6px;
+                cursor: pointer;
+                transition: background-color 0.2s ease;
+            }
+            .wallet-dropdown-option:hover {
+                background-color: #252525;
+            }
+            .wallet-dropdown-option .icon {
+                stroke: var(--text-secondary);
+            }
+            .wallet-dropdown-option span {
+                font-weight: 500;
+                font-size: 0.9rem;
+            }
+            .copy-feedback {
+                position: absolute;
+                top: 10px;
+                right: 10px;
+                background-color: var(--accent-green);
+                color: #000;
+                padding: 4px 8px;
+                border-radius: 4px;
+                font-size: 0.8rem;
+                font-weight: 600;
+                opacity: 0;
+                transition: opacity 0.3s ease;
+            }
+
+            .withdraw-btn {
+                background-color: var(--accent-green);
+                color: #000;
+                border: none;
+                padding: 9px 16px;
+                border-radius: 8px;
+                font-weight: 600;
+                cursor: pointer;
+                transition: background-color 0.2s ease;
+                display: none;
+            }
+            .withdraw-btn:hover {
+                background-color: var(--accent-green-hover);
+            }
+
+            .modal-overlay {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background-color: rgba(0, 0, 0, 0.7);
+                z-index: 1000;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                opacity: 0;
+                visibility: hidden;
+                transition:
+                    opacity 0.3s ease,
+                    visibility 0.3s;
+            }
+            .modal-overlay.open {
+                opacity: 1;
+                visibility: visible;
+            }
+            .modal-box {
+                background-color: #18181b;
+                border: 1px solid var(--border-color);
+                border-radius: 12px;
+                width: 90%;
+                max-width: 420px;
+                transform: scale(0.95);
+                transition: transform 0.3s ease;
+            }
+            .modal-overlay.open .modal-box {
+                transform: scale(1);
+            }
+            .modal-header {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                padding: 20px 24px;
+                border-bottom: 1px solid var(--border-color);
+            }
+            .modal-header h2 {
+                font-size: 1.25rem;
+                font-weight: 600;
+            }
+            .modal-close-btn {
+                background: none;
+                border: none;
+                cursor: pointer;
+            }
+            .modal-close-btn .icon {
+                stroke: var(--text-secondary);
+            }
+            .modal-close-btn:hover .icon {
+                stroke: var(--text-primary);
+            }
+            .modal-body {
+                padding: 24px;
+            }
+            .modal-body .input-field {
+                margin-bottom: 20px;
+            }
+            .modal-body .input-field:last-child {
+                margin-bottom: 0;
+            }
+            .modal-body .input-with-button {
+                position: relative;
+            }
+            .modal-body .input-with-button input {
+                padding-right: 60px;
+            }
+            .modal-body .max-btn {
+                position: absolute;
+                right: 1px;
+                top: 1px;
+                bottom: 1px;
+                background-color: var(--background-tertiary);
+                border: 1px solid var(--border-color);
+                color: var(--text-primary);
+                font-weight: 600;
+                padding: 0 12px;
+                border-radius: 0 7px 7px 0;
+                cursor: pointer;
+                transition: background-color 0.2s ease;
+            }
+            .modal-body .max-btn:hover {
+                background-color: #252525;
+            }
+            .modal-footer {
+                padding: 0 24px 24px;
+            }
+            .modal-withdraw-btn {
+                width: 100%;
+                background-color: var(--accent-green);
+                color: #000;
+                font-size: 1rem;
+                font-weight: 700;
+                padding: 14px;
+                border-radius: 8px;
+                border: none;
+                cursor: pointer;
+                transition: background-color 0.2s ease;
+            }
+            .modal-withdraw-btn:hover {
+                background-color: var(--accent-green-hover);
+            }
+
+            .select-coin-container {
+                display: flex;
+                align-items: center;
+                background-color: transparent;
+                border: 1px solid var(--border-color);
+                border-radius: 8px;
+                padding: 12px 14px;
+            }
+            .select-coin-container img {
+                width: 24px;
+                height: 24px;
+                margin-right: 12px;
+            }
+            .select-coin-container span {
+                font-weight: 500;
+                font-size: 1rem;
+            }
+
+            /* --- Page Section --- */
+            .page-section {
+                display: none;
+            }
+            .page-section.active {
+                display: block;
+                animation: fadeIn 0.5s ease-in-out;
+            }
+            @keyframes fadeIn {
+                from {
+                    opacity: 0;
+                }
+                to {
+                    opacity: 1;
+                }
+            }
+
+            .form-container-wrapper {
+                display: flex;
+                gap: 40px;
+                align-items: flex-start;
+            }
+            .form-container {
+                flex: 2;
+                min-width: 0;
+            }
+            .preview-container {
+                flex: 1;
+                position: sticky;
+                top: 40px;
+            }
+            .page-header h1,
+            .form-header h1 {
+                font-size: 2rem;
+                font-weight: 700;
+                margin-bottom: 8px;
+            }
+            .page-header p,
+            .form-header p {
+                color: var(--text-secondary);
+                margin-bottom: 30px;
+                font-size: 1rem;
+                line-height: 1.6;
+                max-width: 700px;
+            }
+
+            .form-section {
+                background: linear-gradient(
+                    rgba(37, 195, 142, 0.05),
+                    rgba(37, 195, 142, 0)
+                );
+                border: 1px solid rgba(37, 195, 142, 0.2);
+                border-radius: 12px;
+                padding: 24px;
+                margin-bottom: 24px;
+            }
+
+            .form-section h2 {
+                color: var(--accent-green);
+                margin-bottom: 24px;
+                font-size: 1.25rem;
+                font-weight: 600;
+            }
+
+            .input-group {
+                display: flex;
+                gap: 20px;
+            }
+            .input-field {
+                width: 100%;
+                position: relative;
+            }
+            .input-field:not(:last-child) {
+                margin-bottom: 24px;
+            }
+            .input-field label,
+            .input-field .label {
+                display: block;
+                margin-bottom: 10px;
+                font-weight: 500;
+                font-size: 0.9rem;
+            }
+            .input-field .label-optional {
+                color: var(--text-secondary);
+                font-weight: 400;
+                margin-left: 4px;
+            }
+            .input-field input,
+            .input-field textarea {
+                width: 100%;
+                background-color: transparent;
+                border: 1px solid var(--border-color);
+                border-radius: 8px;
+                padding: 12px 14px;
+                color: var(--text-primary);
+                font-size: 1rem;
+                font-family: var(--font-family);
+                transition: all 0.2s ease;
+            }
+
+            .input-field input:-webkit-autofill {
+                -webkit-box-shadow: 0 0 0 30px var(--background-primary) inset !important;
+                -webkit-text-fill-color: var(--text-primary) !important;
+                transition: background-color 5000s ease-in-out 0s;
+            }
+
+            .input-field input:focus,
+            .input-field textarea:focus {
+                outline: none;
+                border-color: var(--accent-green);
+                box-shadow: 0 0 0 3px rgba(37, 195, 142, 0.2);
+            }
+            .input-field textarea {
+                resize: vertical;
+                min-height: 100px;
+            }
+
+            .dropdown-toggle {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                color: var(--text-primary);
+                font-weight: 500;
+                cursor: pointer;
+                user-select: none;
+                padding: 8px 0;
+            }
+            .dropdown-toggle:hover {
+                color: var(--accent-green);
+            }
+            .dropdown-toggle:hover .icon {
+                stroke: var(--accent-green);
+            }
+            .dropdown-toggle .arrow-down {
+                margin-left: auto;
+                transition: transform 0.3s ease;
+            }
+            .dropdown-toggle.open .arrow-down {
+                transform: rotate(180deg);
+            }
+
+            .dropdown-content {
+                overflow: hidden;
+                max-height: 0;
+                opacity: 0;
+                transition:
+                    max-height 0.5s ease-out,
+                    opacity 0.5s ease-out,
+                    margin-top 0.5s ease-out;
+            }
+            .dropdown-content.open {
+                max-height: 1500px;
+                opacity: 1;
+                margin-top: 20px;
+            }
+
+            .uploader {
+                border: 2px dashed var(--border-color);
+                border-radius: 12px;
+                text-align: center;
+                cursor: pointer;
+                transition: border-color 0.2s ease;
+                position: relative;
+                overflow: hidden;
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+                min-height: 300px;
+                background-color: rgba(10, 10, 10, 0.5);
+            }
+            .uploader:hover,
+            .uploader.dragover {
+                border-color: var(--accent-green);
+            }
+            .uploader .uploader-content {
+                padding: 32px;
+            }
+            .uploader .uploader-icon {
+                margin: 0 auto 16px auto;
+                width: 48px;
+                height: 48px;
+                stroke: var(--text-secondary);
+            }
+            .uploader p {
+                font-weight: 500;
+                margin-bottom: 16px;
+                color: var(--text-secondary);
+            }
+            .uploader .select-file-btn {
+                background-color: #1a1a1a;
+                color: var(--text-primary);
+                font-weight: 600;
+                padding: 10px 20px;
+                border: 1px solid var(--border-color);
+                border-radius: 8px;
+                cursor: pointer;
+                transition: all 0.2s ease;
+            }
+            .uploader .select-file-btn:hover {
+                background-color: #252525;
+                border-color: var(--border-color-light);
+            }
+            .uploader input[type="file"] {
+                display: none;
+            }
+
+            .media-preview-container {
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                padding: 12px;
+            }
+            .media-preview {
+                display: none;
+                max-width: 100%;
+                max-height: 100%;
+                border-radius: 8px;
+                object-fit: contain;
+            }
+            .replace-file-btn {
+                position: absolute;
+                bottom: 16px;
+                right: 16px;
+                background-color: rgba(10, 10, 10, 0.85);
+                color: var(--text-primary);
+                font-weight: 600;
+                padding: 8px 16px;
+                border: 1px solid var(--border-color);
+                border-radius: 8px;
+                cursor: pointer;
+                transition: all 0.2s ease;
+                display: none;
+                z-index: 10;
+            }
+            .replace-file-btn:hover {
+                background-color: #000;
+                border-color: var(--text-secondary);
+            }
+            .uploader.has-file .replace-file-btn {
+                display: block;
+            }
+            .uploader.has-file {
+                cursor: default;
+            }
+
+            .file-info-container {
+                display: flex;
+                margin-top: 24px;
+                font-size: 0.85rem;
+                color: var(--text-secondary);
+                gap: 24px;
+            }
+            .file-info {
+                display: flex;
+                align-items: flex-start;
+                gap: 12px;
+            }
+            .file-info .icon {
+                width: 24px;
+                height: 24px;
+                flex-shrink: 0;
+                stroke: var(--text-tertiary);
+            }
+            .file-info h4 {
+                font-weight: 500;
+                color: var(--text-primary);
+                margin-bottom: 4px;
+            }
+            .file-info ul {
+                list-style: none;
+            }
+
+            .pump-btn-group {
+                display: flex;
+                gap: 8px;
+            }
+            .pump-btn-group .btn {
+                flex: 1;
+                background-color: var(--background-tertiary);
+                border: 1px solid var(--border-color);
+                color: var(--text-secondary);
+                padding: 10px;
+                border-radius: 6px;
+                cursor: pointer;
+                font-weight: 500;
+                transition: all 0.2s ease;
+                text-align: center;
+            }
+            .pump-btn-group .btn:hover {
+                background-color: #252525;
+                border-color: #404040;
+            }
+            .pump-btn-group .btn.active {
+                background-color: var(--accent-green);
+                border-color: var(--accent-green);
+                color: #000;
+                font-weight: 600;
+            }
+
+            .feature-description {
+                color: var(--text-secondary);
+                font-size: 0.85rem;
+                font-weight: 400;
+                margin-top: 8px;
+                line-height: 1.4;
+            }
+
+            .adv-feature-module {
+                background-color: transparent;
+                border: 1px solid var(--border-color);
+                border-radius: 8px;
+                padding: 16px;
+                margin-bottom: 16px;
+            }
+            .adv-feature-header {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+            }
+            .adv-feature-header h4 {
+                font-weight: 600;
+                font-size: 1rem;
+            }
+            .adv-feature-content {
+                padding-top: 16px;
+                margin-top: 16px;
+                border-top: 1px solid var(--border-color);
+                transition: opacity 0.3s ease;
+            }
+            .adv-feature-module.disabled .adv-feature-content {
+                opacity: 0.4;
+                pointer-events: none;
+            }
+            .adv-feature-content .slider-field:last-child {
+                margin-bottom: 0;
+            }
+
+            .ghost-protocol-sub-feature {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                padding: 12px 0;
+                border-bottom: 1px solid var(--border-color);
+            }
+            .ghost-protocol-sub-feature:last-child {
+                border-bottom: none;
+                padding-bottom: 0;
+            }
+            .ghost-protocol-sub-feature:first-child {
+                padding-top: 0;
+            }
+            .ghost-protocol-sub-feature .label {
+                font-size: 0.9rem;
+                color: var(--text-secondary);
+            }
+
+            .usd-value-display {
+                display: block;
+                text-align: right;
+                font-size: 0.85rem;
+                color: var(--text-secondary);
+                margin-top: 8px;
+                height: 1em; /* Prevents layout shifting */
+                opacity: 0; /* Hidden by default */
+                transition: opacity 0.3s ease;
+            }
+
+            .comment-toggle {
+                grid-column: 1 / -1;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+            }
+            .switch {
+                position: relative;
+                display: inline-block;
+                width: 44px;
+                height: 24px;
+                flex-shrink: 0;
+            }
+            .switch input {
+                display: none;
+            }
+            .slider {
+                position: absolute;
+                cursor: pointer;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background-color: var(--border-color-light);
+                transition: 0.4s;
+                border-radius: 34px;
+            }
+            .slider:before {
+                position: absolute;
+                content: "";
+                height: 18px;
+                width: 18px;
+                left: 3px;
+                bottom: 3px;
+                background-color: white;
+                transition: 0.4s;
+                border-radius: 50%;
+            }
+            input:checked + .slider {
+                background-color: var(--accent-green);
+            }
+            input:checked + .slider:before {
+                transform: translateX(20px);
+            }
+
+            #advanced-toggle {
+                margin-top: 20px;
+                border-top: 1px solid var(--border-color);
+                padding-top: 20px;
+            }
+            #adv-status-dot {
+                opacity: 0;
+                margin-left: 8px;
+                background-color: var(--accent-green);
+            }
+            #adv-status-dot.active {
+                opacity: 1;
+            }
+
+            .slider-field {
+                margin-bottom: 24px;
+            }
+            .slider-header {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                margin-bottom: 12px;
+            }
+            .slider-header label {
+                margin-bottom: 0;
+                font-weight: 500;
+                font-size: 0.9rem;
+            }
+            .slider-header span {
+                font-weight: 500;
+                color: var(--accent-green);
+            }
+
+            .custom-slider {
+                -webkit-appearance: none;
+                width: 100%;
+                height: 6px;
+                border-radius: 3px;
+                background: var(--border-color-light);
+                outline: none;
+                transition: opacity 0.2s;
+                cursor: pointer;
+            }
+            .custom-slider::-webkit-slider-thumb {
+                -webkit-appearance: none;
+                appearance: none;
+                width: 20px;
+                height: 20px;
+                border-radius: 50%;
+                background: var(--accent-green);
+                border: 3px solid var(--background-secondary);
+                cursor: pointer;
+                margin-top: -7px;
+                transition: transform 0.2s ease;
+            }
+            .custom-slider::-moz-range-thumb {
+                width: 20px;
+                height: 20px;
+                border-radius: 50%;
+                background: var(--accent-green);
+                border: 3px solid var(--background-secondary);
+                cursor: pointer;
+            }
+            .custom-slider:hover::-webkit-slider-thumb {
+                transform: scale(1.1);
+            }
+
+            .summary-display {
+                background-color: rgba(37, 195, 142, 0.1);
+                border: 1px solid rgba(37, 195, 142, 0.2);
+                color: #fff;
+                padding: 12px 16px;
+                border-radius: 8px;
+                margin: 8px 0;
+            }
+            .summary-row {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+            }
+            .summary-row span:first-child {
+                font-size: 0.9rem;
+                color: var(--text-secondary);
+            }
+            .summary-row span:last-child {
+                font-weight: 600;
+                font-size: 1rem;
+                color: var(--accent-green);
+            }
+            #total-cost-display {
+                background-color: transparent;
+                border: 1px solid var(--border-color);
+                margin-top: 16px;
+            }
+            #total-cost-display span:last-child {
+                color: var(--text-primary);
+            }
+
+            .preview-container h2 {
+                font-size: 1.25rem;
+                margin-bottom: 16px;
+                font-weight: 600;
+            }
+            .preview-box {
+                background-color: #101010;
+                border-radius: 16px;
+                width: 100%;
+                aspect-ratio: 4 / 5;
+                max-width: 450px;
+                margin-left: auto;
+                margin-right: auto;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                text-align: center;
+                position: relative;
+                overflow: hidden;
+                box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.5);
+                z-index: 0;
+                border: 1px solid transparent;
+            }
+            .preview-box::before {
+                content: "";
+                position: absolute;
+                top: 0;
+                right: 0;
+                bottom: 0;
+                left: 0;
+                z-index: -1;
+                margin: -1px;
+                border-radius: inherit;
+                background: linear-gradient(
+                    to bottom,
+                    rgba(37, 195, 142, 0.3),
+                    rgba(37, 195, 142, 0.05)
+                );
+            }
+
+            .preview-box .media-preview {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+            }
+            .preview-overlay {
+                position: absolute;
+                bottom: 0;
+                left: 0;
+                right: 0;
+                padding: 20px;
+                background: linear-gradient(
+                    180deg,
+                    transparent 0%,
+                    rgba(10, 10, 10, 0.8) 50%,
+                    #0a0a0a 100%
+                );
+                color: white;
+                text-align: left;
+                opacity: 1;
+                transition: opacity 0.3s ease-in-out;
+            }
+            .preview-text-content {
+                padding-top: 40px;
+            }
+            .preview-header {
+                display: flex;
+                align-items: baseline;
+                gap: 8px;
+                margin-bottom: 8px;
+            }
+            #preview-name {
+                font-size: 1.75rem;
+                font-weight: 700;
+            }
+            #preview-ticker {
+                font-size: 1rem;
+                font-weight: 500;
+                color: var(--accent-green);
+                text-transform: uppercase;
+            }
+            #preview-description {
+                font-size: 0.9rem;
+                color: #ccc;
+                line-height: 1.5;
+                display: -webkit-box;
+                -webkit-line-clamp: 2;
+                -webkit-box-orient: vertical;
+                overflow: hidden;
+            }
+
+            #preview-box-content {
+                display: none;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                color: var(--text-secondary);
+                padding: 20px;
+                transition: opacity 0.3s ease;
+            }
+            #preview-box-content .icon {
+                stroke: var(--border-color-light);
+                margin-bottom: 16px;
+            }
+            #preview-box-content span {
+                font-weight: 500;
+            }
+
+            .create-coin-btn-main {
+                width: 100%;
+                background-color: var(--accent-green);
+                color: #000;
+                font-size: 1rem;
+                font-weight: 700;
+                padding: 16px;
+                border-radius: 8px;
+                border: none;
+                cursor: pointer;
+                margin-top: 24px;
+                transition: all 0.2s ease;
+            }
+            .create-coin-btn-main:hover:not(:disabled) {
+                background-color: var(--accent-green-hover);
+            }
+
+            .create-coin-btn-main:disabled {
+                background-color: var(--background-tertiary);
+                color: var(--text-tertiary);
+                cursor: not-allowed;
+            }
+
+            /* --- [REVISED] Modern Styles for Manual Control Panel --- */
+            /* --- [NEW] Styles for Loading Modal --- */
+            .loading-box {
+                background-color: var(--background-secondary);
+                border: 1px solid var(--border-color);
+                border-radius: 12px;
+                width: 90%;
+                max-width: 380px;
+                padding: 40px 32px;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+            }
+
+            .spinner {
+                width: 56px;
+                height: 56px;
+                border: 5px solid var(--border-color-light);
+                border-top-color: var(--accent-green);
+                border-radius: 50%;
+                animation: spin 1s linear infinite;
+                margin-bottom: 24px;
+            }
+
+            .loading-box h2 {
+                font-size: 1.5rem;
+                font-weight: 600;
+                margin-bottom: 8px;
+            }
+
+            .loading-box p {
+                color: var(--text-secondary);
+                font-size: 1rem;
+            }
+
+            @keyframes spin {
+                to {
+                    transform: rotate(360deg);
+                }
+            }
+            /* --- [NEW & REFINED] Styles for Manual Control Panel --- */
+            /* --- [FINAL] Themed Styles for Manual Control Panel --- */
+            /* --- [FINAL THEMED] Styles for Manual Control MODAL --- */
+            #manual-control-modal.open {
+                opacity: 1;
+                visibility: visible;
+                backdrop-filter: blur(8px); /* The blur effect */
+            }
+
+            #manual-control-modal.open .control-modal-box {
+                transform: scale(1);
+            }
+
+            .control-modal-box {
+                /* Themed background and border to match .form-section */
+                background: linear-gradient(
+                    rgba(37, 195, 142, 0.05),
+                    rgba(37, 195, 142, 0)
+                );
+                border: 1px solid rgba(37, 195, 142, 0.2);
+                border-radius: 12px;
+                padding: 24px;
+
+                /* Standard modal properties */
+                width: 90%;
+                max-width: 420px; /* Matching other modals */
+                display: flex;
+                flex-direction: column;
+                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+                transform: scale(0.95); /* For the pop-in animation */
+                transition: transform 0.3s ease;
+            }
+
+            .control-modal-box h2 {
+                /* Themed title style to match .form-section h2 */
+                color: var(--accent-green);
+                margin-bottom: 24px;
+                font-size: 1.25rem;
+                font-weight: 600;
+                text-align: left;
+                padding-bottom: 0;
+                border-bottom: none;
+            }
+
+            .control-section {
+                margin-bottom: 24px;
+            }
+            .control-section:last-child {
+                margin-bottom: 0;
+            }
+
+            .control-section label {
+                display: block;
+                margin-bottom: 10px;
+                font-weight: 500;
+                font-size: 0.9rem;
+                color: var(--text-primary);
+            }
+
+            .control-description {
+                font-size: 0.85rem;
+                color: var(--text-secondary);
+                line-height: 1.4;
+                margin-top: -4px; /* Adjust to align with label */
+                margin-bottom: 16px;
+            }
+
+            .pump-link {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                background-color: transparent;
+                border: 1px solid var(--border-color);
+                border-radius: 8px;
+                padding: 12px 14px;
+                text-decoration: none;
+                color: var(--text-primary);
+                font-weight: 500;
+                transition: all 0.2s ease;
+            }
+
+            .pump-link:hover {
+                border-color: var(--accent-green);
+            }
+
+            .pump-control-area {
+                text-align: center;
+            }
+
+            .pump-one-btn {
+                width: 100%;
+                background: var(--accent-green);
+                border: none;
+                border-radius: 8px;
+                padding: 14px;
+                font-size: 1rem;
+                font-weight: 700;
+                color: #000;
+                cursor: pointer;
+                transition: all 0.2s ease-in-out;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 8px;
+            }
+
+            .pump-one-btn:hover:not(:disabled) {
+                background-color: var(--accent-green-hover);
+            }
+
+            .pumps-remaining-display {
+                font-weight: 500;
+                color: var(--text-secondary);
+                margin-top: 12px;
+                font-size: 0.9rem;
+            }
+
+            .sell-controls {
+                margin-top: auto; /* Pushes to bottom in flex container */
+            }
+
+            .sell-btn-group {
+                display: flex;
+                gap: 12px;
+            }
+
+            .sell-btn {
+                flex: 1;
+                font-size: 0.95rem;
+                font-weight: 600;
+                padding: 12px;
+                border-radius: 8px;
+                border: 1px solid transparent;
+                cursor: pointer;
+                transition: all 0.2s ease;
+            }
+
+            .sell-btn.dev-sell {
+                background-color: var(--background-tertiary);
+                border-color: var(--border-color);
+                color: var(--text-primary);
+            }
+
+            .sell-btn.dev-sell:hover:not(:disabled) {
+                background-color: #2a2a2d;
+                border-color: var(--border-color-light);
+            }
+
+            .sell-btn.all-sell {
+                background-color: rgba(229, 72, 77, 0.15);
+                border-color: rgba(229, 72, 77, 0.4);
+                color: #e5484d;
+            }
+
+            .sell-btn.all-sell:hover:not(:disabled) {
+                background-color: #e5484d;
+                color: #fff;
+            }
+
+            .sell-btn:disabled,
+            .pump-one-btn:disabled {
+                background-color: var(--background-tertiary) !important;
+                color: var(--text-tertiary) !important;
+                border-color: var(--border-color) !important;
+                cursor: not-allowed;
+                transform: none;
+                box-shadow: none;
+            }
+
+            /* --- Professional Toast Notifications --- */
+            #toast-container {
+                position: fixed;
+                bottom: 20px;
+                right: 20px;
+                z-index: 2000;
+                display: flex;
+                flex-direction: column;
+                gap: 12px;
+            }
+
+            .toast {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                padding: 14px 20px;
+                background-color: var(--background-secondary);
+                border: 1px solid var(--border-color);
+                border-left: 4px solid var(--text-tertiary);
+                border-radius: 8px;
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+                font-weight: 500;
+                transform: translateX(calc(100% + 20px));
+                opacity: 0;
+                transition:
+                    transform 0.5s cubic-bezier(0.25, 1, 0.5, 1),
+                    opacity 0.5s ease;
+            }
+
+            .toast.show {
+                transform: translateX(0);
+                opacity: 1;
+            }
+
+            .toast .icon {
+                width: 22px;
+                height: 22px;
+                flex-shrink: 0;
+            }
+
+            .toast.success {
+                border-left-color: var(--accent-green);
+            }
+            .toast.success .icon {
+                stroke: var(--accent-green);
+            }
+
+            .toast.error {
+                border-left-color: #e5484d;
+            }
+            .toast.error .icon {
+                stroke: #e5484d;
+            }
+
+            .toast.info {
+                border-left-color: #3b82f6;
+            }
+            .toast.info .icon {
+                stroke: #3b82f6;
+            }
+
+            /* --- Enhanced Private Key Display --- */
+            #private-key-container {
+                flex-direction: column;
+                align-items: flex-start;
+                padding: 0;
+                overflow: hidden;
+            }
+            #private-key-toggle {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                padding: 12px;
+                width: 100%;
+                cursor: pointer;
+                border-radius: 6px;
+            }
+            #private-key-container:hover #private-key-toggle {
+                background-color: #252525;
+            }
+
+            #private-key-display {
+                display: none; /* Initially hidden */
+                align-items: center;
+                justify-content: space-between;
+                width: calc(100% - 16px);
+                margin: 0 8px 8px 8px;
+                padding: 8px 12px;
+                background-color: var(--background-primary);
+                border: 1px solid var(--border-color);
+                border-radius: 6px;
+            }
+            #private-key-text {
+                font-family: "Courier New", Courier, monospace;
+                font-size: 0.85rem;
+                color: var(--text-secondary);
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+            #copy-pk-btn {
+                background: none;
+                border: none;
+                cursor: pointer;
+                padding: 4px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                border-radius: 4px;
+            }
+            #copy-pk-btn:hover {
+                background-color: #333;
+            }
+            #copy-pk-btn .icon {
+                stroke: var(--text-secondary);
+                width: 16px;
+                height: 16px;
+            }
+            /* --- Generic Content Styles for Info Pages --- */
+            .content-box {
+                background-color: var(--background-secondary);
+                border: 1px solid var(--border-color);
+                border-radius: 12px;
+                padding: 32px;
+                margin-bottom: 24px;
+            }
+            .content-box h2 {
+                color: var(--accent-green);
+                margin-bottom: 16px;
+                font-size: 1.5rem;
+                border-bottom: 1px solid var(--border-color);
+                padding-bottom: 16px;
+            }
+            .content-box p {
+                color: var(--text-secondary);
+                line-height: 1.7;
+                margin-bottom: 16px;
+            }
+            .content-box ul {
+                list-style-position: inside;
+                color: var(--text-secondary);
+                line-height: 1.8;
+                padding-left: 8px;
+            }
+            .content-box strong {
+                color: var(--text-primary);
+                font-weight: 600;
+            }
+            .step-item {
+                display: flex;
+                gap: 24px;
+                align-items: flex-start;
+                margin-bottom: 32px;
+            }
+            .step-number {
+                flex-shrink: 0;
+                width: 48px;
+                height: 48px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                border-radius: 50%;
+                background-color: rgba(37, 195, 142, 0.1);
+                border: 1px solid rgba(37, 195, 142, 0.3);
+                font-size: 1.25rem;
+                font-weight: 700;
+                color: var(--accent-green);
+            }
+            .step-content h3 {
+                font-size: 1.2rem;
+                font-weight: 600;
+                margin-bottom: 8px;
+            }
+            .fees-table {
+                width: 100%;
+                border-collapse: collapse;
+            }
+            .fees-table th,
+            .fees-table td {
+                padding: 16px;
+                text-align: left;
+                border-bottom: 1px solid var(--border-color);
+            }
+            .fees-table th {
+                color: var(--text-secondary);
+                font-weight: 500;
+            }
+            .fees-table td:last-child {
+                font-weight: 600;
+                color: var(--accent-green);
+            }
+
+            .app-footer {
+                width: 100%;
+                background-color: var(--background-primary);
+                border-top: 1px solid var(--border-color);
+                padding: 40px var(--container-padding) 20px;
+                margin-top: 60px;
+            }
+            .footer-container {
+                max-width: 1440px;
+                margin: 0 auto;
+            }
+            .footer-main {
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: space-between;
+                gap: 40px;
+                margin-bottom: 40px;
+            }
+            .footer-brand {
+                max-width: 250px;
+            }
+            .footer-brand .header-logo {
+                margin-bottom: 16px;
+            }
+            .footer-brand p {
+                font-size: 0.9rem;
+                color: var(--text-secondary);
+                line-height: 1.5;
+            }
+            .footer-links {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 60px;
+            }
+            .footer-column h4 {
+                font-size: 1rem;
+                font-weight: 600;
+                margin-bottom: 16px;
+                color: var(--text-primary);
+            }
+            .footer-column ul {
+                list-style: none;
+            }
+            .footer-column ul li {
+                margin-bottom: 10px;
+            }
+            .footer-column ul li a {
+                color: var(--text-secondary);
+                text-decoration: none;
+                font-size: 0.9rem;
+                transition: color 0.2s ease;
+            }
+            .footer-column ul li a:hover {
+                color: var(--accent-green);
+            }
+            .footer-bottom-bar {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                padding-top: 20px;
+                border-top: 1px solid var(--border-color);
+                font-size: 0.85rem;
+                color: var(--text-secondary);
+                flex-wrap: wrap;
+                gap: 16px;
+            }
+            .social-links {
+                display: flex;
+                gap: 16px;
+            }
+            .social-links a {
+                color: var(--text-secondary);
+                text-decoration: none;
+            }
+            .social-links a:hover .icon {
+                stroke: var(--accent-green);
+            }
+
+            /* --- Mobile Menu Button --- */
+            #mobile-menu-toggle {
+                display: none;
+                flex-direction: column;
+                justify-content: space-around;
+                width: 24px;
+                height: 24px;
+                background: transparent;
+                border: none;
+                cursor: pointer;
+                padding: 0;
+                z-index: 100;
+            }
+            #mobile-menu-toggle .bar {
+                width: 24px;
+                height: 2px;
+                background-color: var(--text-secondary);
+                border-radius: 2px;
+                transition: all 0.3s ease-in-out;
+            }
+            #mobile-menu-toggle.open .bar1 {
+                transform: rotate(45deg) translate(5px, 5px);
+            }
+            #mobile-menu-toggle.open .bar2 {
+                opacity: 0;
+            }
+            #mobile-menu-toggle.open .bar3 {
+                transform: rotate(-45deg) translate(5px, -5px);
+            }
+
+            @media (max-width: 1024px) {
+                :root {
+                    --container-padding: 20px;
+                }
+                .form-container-wrapper {
+                    flex-direction: column;
+                }
+                .preview-container {
+                    position: static;
+                    top: 0;
+                    margin-top: 20px;
+                    width: 100%;
+                }
+            }
+            @media (max-width: 768px) {
+                .header-nav {
+                    display: flex;
+                    flex-direction: column;
+                    position: absolute;
+                    top: 73px;
+                    left: 0;
+                    right: 0;
+                    background-color: var(--background-primary);
+                    border-bottom: 1px solid var(--border-color);
+                    padding: 0 20px 20px;
+                    gap: 0;
+                    overflow: hidden;
+                    max-height: 0;
+                    opacity: 0;
+                    transition:
+                        max-height 0.4s ease-in-out,
+                        opacity 0.3s ease-in-out,
+                        transform 0.4s ease-in-out;
+                    transform: translateY(-10px);
+                    z-index: 99;
+                }
+                .header-nav.mobile-open {
+                    max-height: 500px;
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+                .header-nav a {
+                    padding: 16px 0;
+                }
+                .header-nav a.active-nav::after {
+                    content: none;
+                } /* Remove bottom bar on mobile */
+
+                #mobile-menu-toggle {
+                    display: flex;
+                }
+
+                .form-header h1,
+                .page-header h1 {
+                    font-size: 1.75rem;
+                }
+                .input-group {
+                    flex-direction: column;
+                    gap: 0;
+                }
+                .input-field:not(:last-child) {
+                    margin-bottom: 24px;
+                }
+                .footer-main {
+                    flex-direction: column;
+                }
+                .footer-bottom-bar {
+                    flex-direction: column-reverse;
+                    align-items: flex-start;
+                }
+            }
+        </style>
+    </head>
+    <!-- Add this right before </body> -->
+    <div id="toast-container"></div>
+    <body>
+        <svg width="0" height="0" style="position: absolute">
+            <defs>
+                <!-- Add this inside the <defs> tag -->
+                <symbol
+                    id="icon-solana"
+                    viewBox="0 0 42 35"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                >
+                    <path
+                        d="M6.015 34.25H0l15.75-15.75h6.015L6.015 34.25zM21.765 0h6.015L6.015 21.765h-6.015L21.765 0zM35.985 0l-15.75 15.75h6.015L42 5.25V0h-6.015zM20.235 21.765L26.25 15.75v10.5l-6.015 6.015h-6.015l6.015-10.5z"
+                        fill="currentColor"
+                    />
+                </symbol>
+
+                <!-- Add these inside the <defs> tag -->
+                <symbol
+                    id="icon-check-circle"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                >
+                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                    <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                </symbol>
+                <symbol
+                    id="icon-alert-triangle"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                >
+                    <path
+                        d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"
+                    ></path>
+                    <line x1="12" y1="9" x2="12" y2="13"></line>
+                    <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                </symbol>
+                <symbol
+                    id="icon-info-circle"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                >
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="12" y1="16" x2="12" y2="12"></line>
+                    <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                </symbol>
+                <symbol id="icon-arrow-down" viewBox="0 0 24 24">
+                    <polyline points="6 9 12 15 18 9"></polyline>
+                </symbol>
+                <symbol id="icon-image" viewBox="0 0 24 24">
+                    <rect
+                        x="3"
+                        y="3"
+                        width="18"
+                        height="18"
+                        rx="2"
+                        ry="2"
+                    ></rect>
+                    <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                    <polyline points="21 15 16 10 5 21"></polyline>
+                </symbol>
+                <symbol id="icon-file" viewBox="0 0 24 24">
+                    <path
+                        d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"
+                    ></path>
+                    <polyline points="13 2 13 9 20 9"></polyline>
+                </symbol>
+                <symbol id="icon-aspect-ratio" viewBox="0 0 24 24">
+                    <path
+                        d="M12.001 5.999L18 12l-5.999 6.001M6.001 5.999L12 12l-5.999 6.001"
+                    ></path>
+                </symbol>
+                <symbol id="icon-link" viewBox="0 0 24 24">
+                    <path
+                        d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7-7.07l-1.72 1.72M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.72-1.72"
+                    ></path>
+                </symbol>
+                <symbol id="icon-wallet" viewBox="0 0 24 24">
+                    <path
+                        d="M21 12V7H5a2 2 0 0 1 0-4h14v4h-2m-4-6H3a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h18a1 1 0 0 0 1-1V9M16 13.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0z"
+                    ></path>
+                </symbol>
+                <symbol id="icon-sliders" viewBox="0 0 24 24">
+                    <path
+                        d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"
+                    ></path>
+                </symbol>
+                <symbol id="icon-forge" viewBox="0 0 24 24">
+                    <path
+                        d="M9.1,4.1,5.3,1.3a1,1,0,0,0-1.4,0L1.3,3.9a1,1,0,0,0,0,1.4l10,10a1,1,0,0,0,.7.3,1,1,0,0,0,.7-.3l2.8-2.8,2.1,2.1,2.8-2.8L17.6,10l-2.1-2.1,2.8-2.8a1,1,0,0,0,0-1.4ZM11.4,13.8l-1-1L13.6,9.6l1,1ZM5,18H9.4l4.3-4.3-4.3-4.3H5a1,1,0,0,0-1,1v6.6A1,1,0,0,0,5,18Z"
+                    />
+                    <path
+                        d="M22.7,16.5,20.9,14l-4.3,4.3,1.8,2.5a1,1,0,0,0,1.4.2l2.7-1.9A1,1,0,0,0,22.7,16.5Z"
+                    />
+                </symbol>
+                <symbol
+                    id="icon-twitter-x"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                >
+                    <path
+                        d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"
+                    />
+                </symbol>
+                <symbol
+                    id="icon-telegram"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                >
+                    <path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7Z" />
+                </symbol>
+                <symbol id="icon-key" viewBox="0 0 24 24">
+                    <path
+                        d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"
+                    ></path>
+                </symbol>
+                <symbol id="icon-copy" viewBox="0 0 24 24">
+                    <rect
+                        x="9"
+                        y="9"
+                        width="13"
+                        height="13"
+                        rx="2"
+                        ry="2"
+                    ></rect>
+                    <path
+                        d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"
+                    ></path>
+                </symbol>
+                <symbol id="icon-x" viewBox="0 0 24 24">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </symbol>
+            </defs>
+        </svg>
+        <div class="app-container">
+            <header class="main-header">
+                <div class="header-left">
+                    <a href="#" id="logo-link" class="header-logo"
+                        ><svg
+                            class="icon"
+                            style="
+                                width: 28px;
+                                height: 28px;
+                                stroke: var(--accent-green);
+                            "
+                        >
+                            <use xlink:href="#icon-forge"></use></svg
+                        >PumpForge</a
+                    >
+                    <nav class="header-nav" id="main-nav">
+                        <a
+                            href="#create"
+                            data-page="create-coin-section"
+                            class="nav-link active-nav"
+                            >Create Coin</a
+                        >
+                        <a
+                            href="#about"
+                            data-page="about-section"
+                            class="nav-link"
+                            >About</a
+                        >
+                        <a
+                            href="#how-it-works"
+                            data-page="how-it-works-section"
+                            class="nav-link"
+                            >How It Works</a
+                        >
+                        <a
+                            href="#fees"
+                            data-page="fees-section"
+                            class="nav-link"
+                            >Fees</a
+                        >
+                    </nav>
+                </div>
+                <div class="header-right">
+                    <div class="user-menu" id="user-menu">
+                        <!-- This is the NEW header section -->
+                        <div class="user-menu-toggle" id="user-menu-toggle">
+                            <span class="status-dot"></span>
+                            <div class="wallet-info-header">
+                                <svg class="icon">
+                                    <use xlink:href="#icon-wallet"></use>
+                                </svg>
+                                <span id="wallet-status-text"
+                                    >Create Wallet</span
+                                >
+                            </div>
+                            <div
+                                class="header-balance"
+                                id="header-balance-display"
+                            >
+                                <!-- Balance will be inserted here by JS -->
+                            </div>
+                            <svg
+                                class="icon dropdown-arrow"
+                                style="
+                                    width: 16px;
+                                    height: 16px;
+                                    margin-left: 8px;
+                                "
+                            >
+                                <use xlink:href="#icon-arrow-down"></use>
+                            </svg>
+                        </div>
+                        <div class="wallet-dropdown" id="wallet-dropdown">
+                            <div class="wallet-dropdown-header">
+                                <div
+                                    class="wallet-balance"
+                                    id="wallet-balance-display"
+                                >
+                                    0.00 SOL
+                                </div>
+                                <div
+                                    class="wallet-address-short"
+                                    id="wallet-address-short-display"
+                                >
+                                    Not connected
+                                </div>
+                            </div>
+                            <div class="wallet-dropdown-body">
+                                <div
+                                    class="wallet-dropdown-option"
+                                    id="copy-address-btn"
+                                >
+                                    <svg class="icon">
+                                        <use xlink:href="#icon-copy"></use>
+                                    </svg>
+                                    <span>Copy Deposit Address</span>
+                                </div>
+                                <!-- Replace the old private-key-btn with this -->
+                                <div
+                                    class="wallet-dropdown-option"
+                                    id="private-key-container"
+                                >
+                                    <div id="private-key-toggle">
+                                        <svg class="icon">
+                                            <use xlink:href="#icon-key"></use>
+                                        </svg>
+                                        <span>View Private Key</span>
+                                    </div>
+                                    <div id="private-key-display">
+                                        <span id="private-key-text"></span>
+                                        <button
+                                            id="copy-pk-btn"
+                                            title="Copy Private Key"
+                                        >
+                                            <svg class="icon">
+                                                <use
+                                                    xlink:href="#icon-copy"
+                                                ></use>
+                                            </svg>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="copy-feedback" id="copy-feedback">
+                                Copied!
+                            </div>
+                        </div>
+                    </div>
+                    <button class="withdraw-btn" id="withdraw-btn">
+                        Withdraw
+                    </button>
+                    <button id="mobile-menu-toggle" aria-label="Open menu">
+                        <span class="bar bar1"></span>
+                        <span class="bar bar2"></span>
+                        <span class="bar bar3"></span>
+                    </button>
+                </div>
+            </header>
+
+            <main id="create-coin-section" class="page-section active">
+                <div class="form-container-wrapper">
+                    <div class="form-container">
+                        <div class="form-header">
+                            <h1>Create new coin</h1>
+                            <p>
+                                Launch your token with an edge. These details
+                                cannot be changed after creation.
+                            </p>
+                        </div>
+
+                        <div class="form-section">
+                            <h2>Coin Details</h2>
+                            <div class="input-group">
+                                <div class="input-field">
+                                    <label for="coin-name">Coin name</label
+                                    ><input
+                                        type="text"
+                                        id="coin-name"
+                                        class="required-input"
+                                        placeholder="Name your coin"
+                                    />
+                                </div>
+                                <div class="input-field">
+                                    <label for="ticker">Ticker</label
+                                    ><input
+                                        type="text"
+                                        id="ticker"
+                                        class="required-input"
+                                        placeholder="e.g. FORGE"
+                                    />
+                                </div>
+                            </div>
+                            <div class="input-field">
+                                <label for="description">Description</label
+                                ><textarea
+                                    id="description"
+                                    placeholder="A short, effective description of your coin."
+                                ></textarea>
+                            </div>
+                            <div class="dropdown-toggle" id="socials-toggle">
+                                <svg class="icon">
+                                    <use xlink:href="#icon-link"></use>
+                                </svg>
+                                <span
+                                    >Add social links<span
+                                        class="label-optional"
+                                        >(Optional)</span
+                                    ></span
+                                >
+                                <svg class="icon arrow-down">
+                                    <use xlink:href="#icon-arrow-down"></use>
+                                </svg>
+                            </div>
+                            <div class="dropdown-content" id="socials-content">
+                                <div class="input-group">
+                                    <div class="input-field">
+                                        <label>Website</label
+                                        ><input
+                                            type="text"
+                                            placeholder="Add URL"
+                                        />
+                                    </div>
+                                    <div class="input-field">
+                                        <label>Twitter / X</label
+                                        ><input
+                                            type="text"
+                                            placeholder="Add URL"
+                                        />
+                                    </div>
+                                </div>
+                                <div class="input-field">
+                                    <label>Telegram</label
+                                    ><input type="text" placeholder="Add URL" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-section">
+                            <h2>Media</h2>
+                            <div class="uploader" id="main-uploader">
+                                <input
+                                    type="file"
+                                    id="main-file-input"
+                                    class="file-input required-input"
+                                    accept="image/*,video/mp4"
+                                />
+                                <div class="uploader-content">
+                                    <svg class="uploader-icon">
+                                        <use xlink:href="#icon-image"></use>
+                                    </svg>
+                                    <p>Select video or image to upload</p>
+                                    <button
+                                        type="button"
+                                        class="select-file-btn"
+                                    >
+                                        Select file
+                                    </button>
+                                </div>
+                                <div class="media-preview-container">
+                                    <img
+                                        class="media-preview"
+                                        id="image-preview"
+                                        src=""
+                                        alt="Image preview"
+                                    /><video
+                                        class="media-preview"
+                                        id="video-preview"
+                                        autoplay
+                                        loop
+                                        muted
+                                        playsinline
+                                        src=""
+                                    ></video>
+                                </div>
+                                <button type="button" class="replace-file-btn">
+                                    Replace
+                                </button>
+                            </div>
+                            <div class="file-info-container">
+                                <div class="file-info">
+                                    <svg class="icon">
+                                        <use xlink:href="#icon-file"></use>
+                                    </svg>
+                                    <div>
+                                        <h4>File type</h4>
+                                        <ul>
+                                            <li>JPG, PNG, GIF (max 15mb)</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                                <div class="file-info">
+                                    <svg class="icon">
+                                        <use
+                                            xlink:href="#icon-aspect-ratio"
+                                        ></use>
+                                    </svg>
+                                    <div>
+                                        <h4>Aspect ratio</h4>
+                                        <ul>
+                                            <li>1:1 square (1000x1000px)</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-section">
+                            <h2>Launch & Pump Configuration</h2>
+
+                            <div class="input-field slider-field">
+                                <div class="slider-header">
+                                    <label>Dev Initial Buy</label
+                                    ><span id="dev-buy-value">2.5 SOL</span>
+                                </div>
+                                <input
+                                    type="range"
+                                    id="dev-buy-slider"
+                                    min="0.1"
+                                    max="12.5"
+                                    step="0.1"
+                                    value="2.5"
+                                    class="custom-slider"
+                                />
+                            </div>
+
+                            <div class="input-field slider-field">
+                                <div class="slider-header">
+                                    <label>Total Pump Amount</label
+                                    ><span id="sol-value">5.0 SOL</span>
+                                </div>
+                                <input
+                                    type="range"
+                                    id="total-sol-slider"
+                                    min="0.1"
+                                    max="10.0"
+                                    step="0.1"
+                                    value="5"
+                                    class="custom-slider"
+                                />
+                            </div>
+
+                            <div class="input-field slider-field">
+                                <div class="slider-header">
+                                    <label>Pump Wallets</label
+                                    ><span id="wallets-value">10 Wallets</span>
+                                </div>
+                                <input
+                                    type="range"
+                                    id="pump-wallets-slider"
+                                    min="1"
+                                    max="25"
+                                    value="10"
+                                    class="custom-slider"
+                                />
+                            </div>
+
+                            <div class="input-field" style="margin-top: 24px; margin-bottom: 15px;">
+                                <label>Pump Distribution Profile</label>
+                                <div
+                                    class="pump-btn-group"
+                                    id="profile-btn-group"
+                                >
+                                    <button
+                                        class="btn active"
+                                        data-profile="fixed"
+                                    >
+                                        Fixed
+                                    </button>
+                                    <button class="btn" data-profile="random">
+                                        Random
+                                    </button>
+                                </div>
+                                <p
+                                    class="feature-description"
+                                    id="profile-description"
+                                ></p>
+                            </div>
+                            <div
+                                class="summary-display"
+                                id="est-sol-per-wallet-display"
+                            >
+                                <div class="summary-row">
+                                    <span>Est. SOL per Wallet</span
+                                    ><span id="sol-per-wallet-value"
+                                        >0.50 SOL</span
+                                    >
+                                </div>
+                            </div>
+
+                            <div class="comment-toggle input-field">
+                                <div>
+                                    <div class="label">
+                                        Activate Bot Comments
+                                    </div>
+                                    <p
+                                        class="feature-description"
+                                        style="margin-top: 4px"
+                                    >
+                                        Uses bots to post simulated, positive
+                                        comments on the coin's page.
+                                    </p>
+                                </div>
+                                <label class="switch"
+                                    ><input type="checkbox" checked /><span
+                                        class="slider"
+                                    ></span
+                                ></label>
+                            </div>
+
+                            <div
+                                class="summary-display"
+                                id="total-cost-display"
+                            >
+                                <div class="summary-row">
+                                    <span>Total</span
+                                    ><span id="total-cost-value">7.50 SOL</span>
+                                </div>
+                            </div>
+
+                            <div class="dropdown-toggle" id="advanced-toggle">
+                                <svg class="icon">
+                                    <use xlink:href="#icon-sliders"></use>
+                                </svg>
+                                <span>Advanced Configuration</span>
+                                <span
+                                    class="status-dot"
+                                    id="adv-status-dot"
+                                ></span>
+                                <svg class="icon arrow-down">
+                                    <use xlink:href="#icon-arrow-down"></use>
+                                </svg>
+                            </div>
+
+                            <div class="dropdown-content" id="advanced-content">
+                                <div
+                                    class="adv-feature-module"
+                                    id="first-mover-module"
+                                >
+                                    <div class="adv-feature-header">
+                                        <h4>First Mover Advantage</h4>
+                                        <label class="switch"
+                                            ><input
+                                                type="checkbox"
+                                                class="adv-toggle" /><span
+                                                class="slider"
+                                            ></span
+                                        ></label>
+                                    </div>
+                                    <p
+                                        class="feature-description"
+                                        style="margin-top: 4px"
+                                    >
+                                        An additional buy to signal momentum.
+                                        This is added to your total cost.
+                                    </p>
+                                    <div class="adv-feature-content">
+                                        <div class="slider-field">
+                                            <div class="slider-header">
+                                                <label>First Buy Amount</label
+                                                ><span id="first-buy-sol-value"
+                                                    >1.0 SOL</span
+                                                >
+                                            </div>
+                                            <input
+                                                type="range"
+                                                id="first-buy-sol-slider"
+                                                min="0.1"
+                                                max="5"
+                                                value="1"
+                                                step="0.1"
+                                                class="custom-slider"
+                                            />
+                                        </div>
+                                        <div class="slider-field">
+                                            <div class="slider-header">
+                                                <label>First Buy Delay</label
+                                                ><span
+                                                    id="first-buy-delay-value"
+                                                    >3 sec</span
+                                                >
+                                            </div>
+                                            <input
+                                                type="range"
+                                                id="first-buy-delay-slider"
+                                                min="0"
+                                                max="30"
+                                                value="3"
+                                                step="1"
+                                                class="custom-slider"
+                                            />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div
+                                    class="adv-feature-module"
+                                    id="dip-buyer-module"
+                                >
+                                    <div class="adv-feature-header">
+                                        <h4>Dip Buyer AI</h4>
+                                        <label class="switch"
+                                            ><input
+                                                type="checkbox"
+                                                class="adv-toggle" /><span
+                                                class="slider"
+                                            ></span
+                                        ></label>
+                                    </div>
+                                    <p
+                                        class="feature-description"
+                                        style="margin-top: 4px"
+                                    >
+                                        Automatically uses reserved wallets to
+                                        buy dips and defend the price floor.
+                                    </p>
+                                    <div class="adv-feature-content">
+                                        <div class="slider-field">
+                                            <div class="slider-header">
+                                                <label>Defendable Wallets</label
+                                                ><span id="dip-wallets-value"
+                                                    >3 Wallets</span
+                                                >
+                                            </div>
+                                            <input
+                                                type="range"
+                                                id="dip-wallets-slider"
+                                                min="0"
+                                                max="10"
+                                                value="3"
+                                                step="1"
+                                                class="custom-slider"
+                                            />
+                                        </div>
+                                        <div class="slider-field">
+                                            <div class="slider-header">
+                                                <label>Buy Trigger Drop</label
+                                                ><span id="dip-trigger-value"
+                                                    >15%</span
+                                                >
+                                            </div>
+                                            <input
+                                                type="range"
+                                                id="dip-trigger-slider"
+                                                min="5"
+                                                max="50"
+                                                value="15"
+                                                step="1"
+                                                class="custom-slider"
+                                            />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div
+                                    class="adv-feature-module"
+                                    id="ghost-protocol-module"
+                                >
+                                    <div class="adv-feature-header">
+                                        <h4>Ghost Protocol</h4>
+                                        <label class="switch"
+                                            ><input
+                                                type="checkbox"
+                                                class="adv-toggle" /><span
+                                                class="slider"
+                                            ></span
+                                        ></label>
+                                    </div>
+                                    <p
+                                        class="feature-description"
+                                        style="margin-top: 4px"
+                                    >
+                                        Hides pump activity by making wallet
+                                        funding and transactions look organic.
+                                    </p>
+                                    <div class="adv-feature-content">
+                                        <div class="ghost-protocol-sub-feature">
+                                            <span class="label"
+                                                >Staggered Wallet Funding</span
+                                            ><label class="switch"
+                                                ><input type="checkbox" /><span
+                                                    class="slider"
+                                                ></span
+                                            ></label>
+                                        </div>
+                                        <div class="ghost-protocol-sub-feature">
+                                            <span class="label"
+                                                >Multi-Tier Funding
+                                                Cascade</span
+                                            ><label class="switch"
+                                                ><input type="checkbox" /><span
+                                                    class="slider"
+                                                ></span
+                                            ></label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button
+                            class="create-coin-btn-main"
+                            id="create-coin-btn"
+                            disabled
+                        >
+                            Create & Launch Coin
+                        </button>
+                    </div>
+
+                    <div class="preview-container">
+                        <h2>Preview</h2>
+                        <div class="preview-box">
+                            <div class="media-preview-container">
+                                <img
+                                    class="media-preview"
+                                    id="preview-image"
+                                    src=""
+                                    alt="Coin preview"
+                                /><video
+                                    class="media-preview"
+                                    id="preview-video"
+                                    autoplay
+                                    loop
+                                    muted
+                                    playsinline
+                                    src=""
+                                ></video>
+                            </div>
+                            <div id="preview-box-content">
+                                <svg
+                                    class="icon"
+                                    style="width: 48px; height: 48px"
+                                >
+                                    <use xlink:href="#icon-image"></use>
+                                </svg>
+                                <span>Your coin preview appears here</span>
+                            </div>
+                            <div class="preview-overlay">
+                                <div class="preview-text-content">
+                                    <div class="preview-header">
+                                        <h3 id="preview-name">
+                                            Your Coin Name
+                                        </h3>
+                                        <span id="preview-ticker">$TICKER</span>
+                                    </div>
+                                    <p id="preview-description">
+                                        A short, effective description of your
+                                        coin will appear here once you start
+                                        typing.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- [NEW] REFINED MANUAL CONTROL PANEL -->
+                    <!-- [NEW] MANUAL CONTROL MODAL -->
+                    <div class="modal-overlay" id="manual-control-modal">
+                        <div class="control-modal-box">
+                            <h2>Manual Control</h2>
+
+                            <div class="control-section">
+                                <label>pump.fun Chart</label>
+                                <a href="#" id="pump-fun-link" target="_blank" class="pump-link">
+                                    <span>Open Chart</span>
+                                    <svg class="icon" style="width: 16px; height: 16px;"><use xlink:href="#icon-link"></use></svg>
+                                </a>
+                            </div>
+
+                            <div class="control-section pump-control-area">
+                                <label>Pump Wallets</label>
+                                <p class="control-description">Click to send one buy transaction from a funded wallet. Watch the chart and time your pumps strategically.</p>
+                                <button class="pump-one-btn" id="pump-one-btn">
+                                    <svg class="icon" style="width: 24px; height: 24px; stroke: #000; stroke-width: 2.5;"><polyline points="12 5 12 19"></polyline><polyline points="5 12 19 12"></polyline></svg>
+                                    <span>Pump Wallet</span>
+                                </button>
+                                <span class="pumps-remaining-display" id="pumps-remaining-display"></span>
+                            </div>
+
+                            <div class="control-section sell-controls">
+                                <label>Exit Strategy</label>
+                                <p class="control-description">Use these actions to sell tokens and recover SOL. Actions are final.</p>
+                                <div class="sell-btn-group">
+                                    <button class="sell-btn dev-sell" id="dev-sell-btn">Sell as Dev</button>
+                                    <button class="sell-btn all-sell" id="sell-all-btn">Sell All</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- [END] MANUAL CONTROL MODAL -->
+                    <!-- [END] REFINED MANUAL CONTROL PANEL -->
+                </div>
+            </main>
+
+            <main id="about-section" class="page-section">
+                <div class="page-header">
+                    <h1>About PumpForge</h1>
+                    <p>
+                        PumpForge is a decentralized platform designed to give
+                        every new Solana token a fair and powerful launch. We
+                        believe that a token's success shouldn't be determined
+                        by massive marketing budgets, but by the quality of its
+                        community and the vision of its creators.
+                    </p>
+                </div>
+                <div class="content-box">
+                    <h2>Our Mission</h2>
+                    <p>
+                        Our mission is to democratize token creation on the
+                        Solana blockchain. We provide a comprehensive suite of
+                        tools that automates the complex and often gatekept
+                        process of generating initial liquidity, volume, and
+                        social proof. By automating these crucial early steps,
+                        we empower creators to focus on what truly matters:
+                        building their project and engaging with their
+                        community.
+                    </p>
+                    <p>
+                        We handle the technical heavy lifting, from deploying
+                        the token contract to executing a strategic,
+                        multi-wallet initial buy sequence, ensuring your chart
+                        looks healthy and appealing from the very first minute.
+                    </p>
+                </div>
+            </main>
+
+            <main id="how-it-works-section" class="page-section">
+                <div class="page-header">
+                    <h1>How It Works</h1>
+                    <p>
+                        Launching a token with PumpForge is a simple, three-step
+                        process designed for clarity and efficiency. We handle
+                        the complexity so you can focus on your vision.
+                    </p>
+                </div>
+                <div class="content-box">
+                    <div class="step-item">
+                        <div class="step-number">1</div>
+                        <div class="step-content">
+                            <h3>Configure Your Coin</h3>
+                            <p>
+                                Enter your token's name, ticker, and
+                                description. Upload your media—a static image or
+                                a video. Use our intuitive sliders to define
+                                your launch strategy: set the developer's
+                                initial buy, the total SOL for the launch pump,
+                                and the number of wallets to use.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="step-item">
+                        <div class="step-number">2</div>
+                        <div class="step-content">
+                            <h3>Deploy & Fund</h3>
+                            <p>
+                                Once you're ready, connect your wallet and click
+                                "Create & Launch". In the background, our system
+                                deploys the token contract to the Solana
+                                network. We then atomatically and securely fund
+                                the specified number of pump wallets from your
+                                total launch allocation.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="step-item">
+                        <div class="step-number">3</div>
+                        <div class="step-content">
+                            <h3>Execute Launch Sequence</h3>
+                            <p>
+                                At the moment of launch, our automated system
+                                executes the plan. The developer buy is placed,
+                                followed by a coordinated sequence of buys from
+                                the pump wallets based on your chosen
+                                distribution profile (Front-load, Sustained, or
+                                Randomized). Advanced features like Dip Buyer AI
+                                can then take over to support the price floor.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </main>
+
+            <main id="fees-section" class="page-section">
+                <div class="page-header">
+                    <h1>Fees</h1>
+                    <p>
+                        We believe in transparent and straightforward pricing.
+                        There are no hidden charges or subscriptions. You only
+                        pay for what you use, when you use it.
+                    </p>
+                </div>
+                <div class="content-box">
+                    <h2>Our Fee Structure</h2>
+                    <p>
+                        Our fee is calculated as a small percentage of the total
+                        SOL you commit to the launch. This ensures our
+                        incentives are aligned with yours—we succeed when your
+                        token launches successfully.
+                    </p>
+                    <table class="fees-table">
+                        <thead>
+                            <tr>
+                                <th>Feature</th>
+                                <th>Cost</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    <strong>Standard Token Creation</strong>
+                                </td>
+                                <td><strong>0.1 SOL</strong></td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    Platform Fee (Applied to Dev Buy & Pump)
+                                </td>
+                                <td>1.5%</td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    Advanced Features (First Mover, Dip Buyer,
+                                    etc.)
+                                </td>
+                                <td>0.5% per activated feature</td>
+                            </tr>
+                            <tr>
+                                <td>Solana Network Fees</td>
+                                <td>Variable (Pass-through cost)</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </main>
+        </div>
+
+        <footer class="app-footer">
+            <div class="footer-container">
+                <div class="footer-main">
+                    <div class="footer-brand">
+                        <div class="header-logo">
+                            <svg
+                                class="icon"
+                                style="
+                                    width: 28px;
+                                    height: 28px;
+                                    stroke: var(--accent-green);
+                                "
+                            >
+                                <use xlink:href="#icon-forge"></use></svg
+                            >PumpForge
+                        </div>
+                        <p>
+                            The simplest way to create and launch your Solana
+                            token with a competitive edge, right from the start.
+                        </p>
+                    </div>
+                    <div class="footer-links">
+                        <div class="footer-column">
+                            <h4>Product</h4>
+                            <ul>
+                                <li>
+                                    <a
+                                        href="#create"
+                                        class="footer-nav-link"
+                                        data-page="create-coin-section"
+                                        >Create Coin</a
+                                    >
+                                </li>
+                                <li>
+                                    <a
+                                        href="#how-it-works"
+                                        class="footer-nav-link"
+                                        data-page="how-it-works-section"
+                                        >How It Works</a
+                                    >
+                                </li>
+                                <li>
+                                    <a
+                                        href="#fees"
+                                        class="footer-nav-link"
+                                        data-page="fees-section"
+                                        >Fees</a
+                                    >
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="footer-column">
+                            <h4>Legal</h4>
+                            <ul>
+                                <li><a href="#">Terms of Service</a></li>
+                                <li><a href="#">Privacy Policy</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="footer-bottom-bar">
+                    <span>© 2025 PumpForge. All rights reserved.</span>
+                    <div class="social-links">
+                        <a href="#" aria-label="Twitter"
+                            ><svg class="icon">
+                                <use xlink:href="#icon-twitter-x"></use></svg
+                        ></a>
+                        <a href="#" aria-label="Telegram"
+                            ><svg class="icon">
+                                <use xlink:href="#icon-telegram"></use></svg
+                        ></a>
+                    </div>
+                </div>
+            </div>
+        </footer>
+
+        <div class="modal-overlay" id="withdraw-modal">
+            <div class="modal-box">
+                <div class="modal-header">
+                    <h2>Withdraw</h2>
+                    <button class="modal-close-btn" id="modal-close-btn">
+                        <svg class="icon" style="width: 24px; height: 24px">
+                            <use xlink:href="#icon-x"></use>
+                        </svg>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="input-field">
+                        <label>Select Coin</label>
+                        <div class="select-coin-container">
+                            <img
+                                src="https://cryptologos.cc/logos/solana-sol-logo.png?v=023"
+                                alt="SOL"
+                            />
+                            <span>SOL</span>
+                        </div>
+                    </div>
+                    <div class="input-field">
+                        <label for="withdraw-amount">Amount</label>
+                        <div class="input-with-button">
+                            <input
+                                type="text"
+                                id="withdraw-amount"
+                                placeholder="0.0"
+                            />
+                            <button class="max-btn" id="max-btn">Max</button>
+                        </div>
+                        <span
+                            id="withdraw-usd-value"
+                            class="usd-value-display"
+                        ></span>
+                    </div>
+                    <div class="input-field">
+                        <label for="recipient-address"
+                            >Recipient Wallet Address</label
+                        >
+                        <input
+                            type="text"
+                            id="recipient-address"
+                            placeholder="Enter SOL wallet address"
+                        />
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button
+                        class="modal-withdraw-btn"
+                        id="modal-withdraw-execute-btn"
+                    >
+                        Withdraw
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- [NEW] LAUNCH LOADING MODAL -->
+        <div class="modal-overlay" id="loading-modal" style="display: none; z-index: 1001;">
+            <div class="loading-box">
+                <div class="spinner"></div>
+                <h2 id="loading-title">Launch in Progress...</h2>
+                <p id="loading-status-text">Please wait, do not close this page.</p>
+            </div>
+        </div>
+        <!-- [END] LAUNCH LOADING MODAL -->
+        <script>
+            document.addEventListener("DOMContentLoaded", () => {
+                // --- 1. STATE VARIABLES ---
+                let generatedApiKey = null;
+                let userWalletAddress = null;
+                let userPrivateKey = null;
+                let isPkVisible = false;
+                let currentUserBalance = 0;
+                let solPriceUSD = 0;
+                let launchedMintAddress = null;
+                let pumpsRemaining = 0;
+
+                // --- 2. DOM ELEMENT REFERENCES ---
+                const userMenu = document.getElementById("user-menu");
+                const userMenuToggle = document.getElementById("user-menu-toggle");
+                const walletStatusText = document.getElementById("wallet-status-text");
+                const mainNav = document.getElementById("main-nav");
+                const mobileMenuToggle = document.getElementById("mobile-menu-toggle");
+                const createBtn = document.getElementById("create-coin-btn");
+                const withdrawBtn = document.getElementById("withdraw-btn");
+                const modalWithdrawExecuteBtn = document.getElementById("modal-withdraw-execute-btn");
+                const modalCloseBtn = document.getElementById("modal-close-btn");
+                const withdrawModal = document.getElementById("withdraw-modal");
+                const pageSections = document.querySelectorAll(".page-section");
+                const requiredInputs = document.querySelectorAll(".required-input");
+
+                // UI & Control Panel Elements
+                const profileBtnGroup = document.getElementById("profile-btn-group");
+                const estSolDisplay = document.getElementById("est-sol-per-wallet-display");
+                const pumpOneBtn = document.getElementById("pump-one-btn");
+                const pumpsRemainingDisplay = document.getElementById("pumps-remaining-display");
+                const devSellBtn = document.getElementById("dev-sell-btn");
+                const sellAllBtn = document.getElementById("sell-all-btn");
+                const manualControlModal = document.getElementById("manual-control-modal");
+                const loadingModal = document.getElementById("loading-modal");
+                const loadingStatusText = document.getElementById("loading-status-text");
+
+                // --- 3. CORE FUNCTIONS ---
+                async function fetchSolPrice() {
+                    try {
+                        const response = await fetch("https://api.coingecko.com/api/v3/simple/price?ids=solana&vs_currencies=usd");
+                        if (!response.ok) throw new Error("Network response was not ok");
+                        const data = await response.json();
+                        if (data.solana && data.solana.usd) {
+                            solPriceUSD = data.solana.usd;
+                        }
+                    } catch (error) {
+                        console.error("Could not fetch SOL price:", error);
+                    }
+                }
+
+                function showToast(message, type = "info", duration = 5000) {
+                    const container = document.getElementById("toast-container");
+                    if (!container) return;
+                    const toast = document.createElement("div");
+                    toast.className = `toast ${type}`;
+                    const icon = type === "success" ? "icon-check-circle" : type === "error" ? "icon-alert-triangle" : "icon-info-circle";
+                    toast.innerHTML = `<svg class="icon"><use xlink:href="#${icon}"></use></svg><span>${message}</span>`;
+                    container.appendChild(toast);
+                    setTimeout(() => toast.classList.add("show"), 100);
+                    setTimeout(() => {
+                        toast.classList.remove("show");
+                        toast.addEventListener("transitionend", () => toast.remove());
+                    }, duration);
+                }
+
+                async function updateBalance() {
+                    if (!generatedApiKey) return;
+                    const headerBalanceDisplay = document.getElementById("header-balance-display");
+                    const dropdownBalanceDisplay = document.getElementById("wallet-balance-display");
+                    try {
+                        const response = await fetch(`/api/balance/${generatedApiKey}`);
+                        if (!response.ok) return;
+                        const data = await response.json();
+                        currentUserBalance = data.balance;
+                        const balance = currentUserBalance.toFixed(4);
+                        headerBalanceDisplay.innerHTML = `<svg class="icon"><use xlink:href="#icon-solana"></use></svg> ${balance} SOL`;
+                        dropdownBalanceDisplay.textContent = `${balance} SOL`;
+                    } catch (error) {
+                        console.error("Error updating balance:", error);
+                        currentUserBalance = 0;
+                    }
+                }
+
+                function showPage(pageId) {
+                    const mainNavLinks = document.querySelectorAll("#main-nav .nav-link");
+                    pageSections.forEach((s) => s.classList.remove("active"));
+                    document.getElementById(pageId)?.classList.add("active");
+                    mainNavLinks.forEach((l) => {
+                        l.classList.remove("active-nav");
+                        if (l.getAttribute("data-page") === pageId) l.classList.add("active-nav");
+                    });
+                    mainNav.classList.remove("mobile-open");
+                    mobileMenuToggle.classList.remove("open");
+                    window.scrollTo(0, 0);
+                }
+
+                function validateForm() {
+                    let isValid = Array.from(requiredInputs).every((input) => (input.type === "file" ? input.files.length > 0 : input.value.trim() !== ""));
+                    if (createBtn) createBtn.disabled = !isValid;
+                }
+
+                function updateLoadingStatus(message) {
+                    if (loadingStatusText) {
+                        loadingStatusText.textContent = message;
+                    }
+                }
+
+                // --- 4. EVENT LISTENERS ---
+
+                const profileDescription = document.getElementById("profile-description");
+                const descriptions = {
+                    'fixed': 'Distributes the "Total Pump Amount" evenly across all pump wallets. This provides predictable and steady buying pressure.',
+                    'random': 'Distributes the "Total Pump Amount" randomly across all pump wallets, creating more organic-looking, varied buy sizes.'
+                };
+
+                function updateDescription() {
+                    const activeProfile = profileBtnGroup.querySelector('.btn.active').dataset.profile;
+                    profileDescription.textContent = descriptions[activeProfile];
+                }
+
+                profileBtnGroup.addEventListener('click', e => {
+                    if (e.target.classList.contains('btn')) {
+                        profileBtnGroup.querySelector('.btn.active').classList.remove('active');
+                        e.target.classList.add('active');
+                        const activeProfile = e.target.dataset.profile;
+                        estSolDisplay.style.display = (activeProfile === 'random') ? 'none' : 'block';
+                        updateDescription();
+                    }
+                });
+
+                userMenuToggle.addEventListener("click", async () => {
+                    if (!userMenu.classList.contains("connected")) {
+                        walletStatusText.textContent = "Creating...";
+                        try {
+                            const response = await fetch("/api/create-wallet");
+                            const data = await response.json();
+                            if (!response.ok) throw new Error(data.error || "Failed to create wallet.");
+                            generatedApiKey = data.apiKey;
+                            userWalletAddress = data.wallet.publicKey;
+                            userPrivateKey = data.wallet.secretKey;
+                            userMenu.classList.add("connected");
+                            const shortAddress = `${userWalletAddress.substring(0, 4)}...${userWalletAddress.substring(userWalletAddress.length - 4)}`;
+                            walletStatusText.textContent = shortAddress;
+                            document.getElementById("wallet-address-short-display").textContent = shortAddress;
+                            withdrawBtn.style.display = "block";
+                            await updateBalance();
+                            showToast("Wallet created! Please send SOL to deposit.", "success");
+                        } catch (error) {
+                            walletStatusText.textContent = "Creation Failed";
+                            showToast(error.message, "error");
+                        }
+                    } else {
+                        const dropdown = document.getElementById("wallet-dropdown");
+                        userMenuToggle.classList.toggle("open");
+                        dropdown.classList.toggle("open");
+                        if (dropdown.classList.contains("open")) {
+                            updateBalance();
+                        }
+                    }
+                });
+
+                withdrawBtn.addEventListener("click", () => withdrawModal.classList.add("open"));
+                modalCloseBtn.addEventListener("click", () => withdrawModal.classList.remove("open"));
+                withdrawModal.addEventListener("click", (e) => {
+                    if (e.target === withdrawModal) withdrawModal.classList.remove("open");
+                });
+
+                modalWithdrawExecuteBtn.addEventListener("click", async () => {
+                    const recipientAddress = document.getElementById("recipient-address").value.trim();
+                    const amount = document.getElementById("withdraw-amount").value.trim();
+                    if (!recipientAddress || !amount) return showToast("Address and amount required.", "error");
+                    if (!generatedApiKey) return showToast("Wallet not connected.", "error");
+
+                    modalWithdrawExecuteBtn.disabled = true;
+                    modalWithdrawExecuteBtn.textContent = "Processing...";
+                    try {
+                        const response = await fetch("/api/withdraw", {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({ apiKey: generatedApiKey, recipientAddress, amount }),
+                        });
+                        const result = await response.json();
+                        if (!response.ok) throw new Error(result.error || result.details || "Withdrawal error.");
+                        showToast("Withdrawal successful!", "success");
+                        withdrawModal.classList.remove("open");
+                        document.getElementById("recipient-address").value = "";
+                        document.getElementById("withdraw-amount").value = "";
+                        setTimeout(updateBalance, 3000);
+                    } catch (error) {
+                        showToast(error.message, "error", 6000);
+                    } finally {
+                        modalWithdrawExecuteBtn.disabled = false;
+                        modalWithdrawExecuteBtn.textContent = "Withdraw";
+                    }
+                });
+
+                const maxBtn = document.getElementById("max-btn");
+                const withdrawAmountInput = document.getElementById("withdraw-amount");
+                const withdrawUsdValueDisplay = document.getElementById("withdraw-usd-value");
+
+                withdrawAmountInput.addEventListener("input", () => {
+                    const amount = parseFloat(withdrawAmountInput.value);
+                    if (withdrawAmountInput.value.trim() && !isNaN(amount) && solPriceUSD > 0) {
+                        const usdValue = amount * solPriceUSD;
+                        withdrawUsdValueDisplay.textContent = `~ $${usdValue.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USD`;
+                        withdrawUsdValueDisplay.style.opacity = "1";
+                    } else {
+                        withdrawUsdValueDisplay.style.opacity = "0";
+                    }
+                });
+
+                maxBtn.addEventListener("click", () => {
+                    if (currentUserBalance > 0) {
+                        withdrawAmountInput.value = currentUserBalance.toString();
+                        withdrawAmountInput.dispatchEvent(new Event("input"));
+                    }
+                });
+
+                modalCloseBtn.addEventListener("click", () => { withdrawUsdValueDisplay.style.opacity = "0"; });
+                withdrawModal.addEventListener("click", (e) => { if (e.target === withdrawModal) { withdrawUsdValueDisplay.style.opacity = "0"; }});
+
+                createBtn.addEventListener("click", async (e) => {
+                    e.preventDefault();
+                    if (createBtn.disabled) return;
+                    if (!generatedApiKey) {
+                        showToast("Please create and fund a wallet first!", "info");
+                        return;
+                    }
+                    createBtn.disabled = true;
+                    createBtn.textContent = "Setting Up...";
+
+                    const formData = new FormData();
+                    formData.append("apiKey", generatedApiKey);
+                    formData.append("name", document.getElementById("coin-name").value);
+                    formData.append("symbol", document.getElementById("ticker").value);
+                    formData.append("description", document.getElementById("description").value);
+                    formData.append("devBuyAmount", document.getElementById("dev-buy-slider").value);
+                    formData.append("totalPumpAmount", document.getElementById("total-sol-slider").value);
+                    formData.append("pumpWallets", document.getElementById("pump-wallets-slider").value);
+                    formData.append('distributionProfile', document.querySelector('#profile-btn-group .btn.active').dataset.profile);
+
+                    const mediaInput = document.getElementById("main-file-input");
+                    if (mediaInput.files.length > 0) {
+                        formData.append("mediaFile", mediaInput.files[0]);
+                    } else {
+                        showToast("A media file is required.", "error");
+                        createBtn.textContent = "Create & Launch Coin";
+                        validateForm();
+                        return;
+                    }
+
+                    try {
+                        loadingModal.style.display = 'flex';
+                        updateLoadingStatus("Verifying balance and preparing wallets...");
+                        setTimeout(() => updateLoadingStatus("Funding pump wallets on-chain..."), 2000);
+                        setTimeout(() => updateLoadingStatus("This can take a minute, please be patient..."), 8000);
+                        setTimeout(() => updateLoadingStatus("Creating your token on pump.fun..."), 15000);
+
+                        const response = await fetch('/api/launch-token', { method: 'POST', body: formData });
+                        const result = await response.json();
+                        if (!response.ok) throw new Error(result.details || result.error || 'Setup failed.');
+
+                        showToast('Setup successful! Ready for manual pump.', 'success', 8000);
+                        createBtn.textContent = 'Launch Active';
+                        createBtn.style.backgroundColor = '#1fa87a';
+
+                        launchedMintAddress = result.mintAddress;
+                        pumpsRemaining = result.pumpWalletsCount;
+
+                        document.querySelector('.preview-container').style.display = 'none';
+                        manualControlModal.classList.add('open');
+                        pumpsRemainingDisplay.textContent = `${pumpsRemaining} Pumps Remaining`;
+                        document.getElementById('pump-fun-link').href = `https://pump.fun/${launchedMintAddress}`;
+
+                    } catch (error) {
+                        showToast(`Launch Failed: ${error.message}`, 'error', 8000);
+                        createBtn.textContent = 'Create & Launch Coin';
+                        createBtn.disabled = false;
+                    } finally {
+                        loadingModal.style.display = 'none';
+                    }
+                });
+
+                pumpOneBtn.addEventListener('click', async () => {
+                    pumpOneBtn.disabled = true;
+                    try {
+                        const response = await fetch('/api/pump-one', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ apiKey: generatedApiKey, mintAddress: launchedMintAddress })
+                        });
+                        const result = await response.json();
+                        if (!response.ok) throw new Error(result.details || result.error);
+
+                        pumpsRemaining--;
+                        pumpsRemainingDisplay.textContent = `${pumpsRemaining} Pumps Remaining`;
+                        showToast(`Pump successful! ${pumpsRemaining} left.`, 'success');
+
+                        if (pumpsRemaining === 0) {
+                            pumpOneBtn.querySelector('span').textContent = 'All Used';
+                            pumpsRemainingDisplay.textContent = "All Pumps Used";
+                        }
+                    } catch (error) {
+                        showToast(`Pump Failed: ${error.message}`, 'error');
+                    } finally {
+                        if (pumpsRemaining > 0) pumpOneBtn.disabled = false;
+                    }
+                });
+
+                devSellBtn.addEventListener('click', async () => {
+                    devSellBtn.disabled = true;
+                    devSellBtn.textContent = "Selling...";
+                    try {
+                        const response = await fetch('/api/sell-dev', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ apiKey: generatedApiKey, mintAddress: launchedMintAddress })
+                        });
+                        const result = await response.json();
+                        if (!response.ok) throw new Error(result.details || result.error);
+
+                        showToast('Dev holdings sold!', 'success');
+                        devSellBtn.textContent = "Dev Sold ✓";
+                    } catch (error) {
+                        showToast(`Dev Sell Failed: ${error.message}`, 'error');
+                        devSellBtn.disabled = false;
+                        devSellBtn.textContent = "Sell as Dev";
+                    }
+                });
+
+                sellAllBtn.addEventListener('click', async () => {
+                    sellAllBtn.disabled = true;
+                    devSellBtn.disabled = true;
+                    pumpOneBtn.disabled = true;
+                    sellAllBtn.textContent = "Executing...";
+                    try {
+                        const response = await fetch('/api/sell-all', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ apiKey: generatedApiKey, mintAddress: launchedMintAddress })
+                        });
+                        const result = await response.json();
+                        if (!response.ok) throw new Error(result.details || result.error);
+
+                        showToast('Sell All sequence complete!', 'success', 8000);
+                        sellAllBtn.textContent = "Sequence Complete ✓";
+                        pumpsRemainingDisplay.textContent = "Finished";
+
+                        setTimeout(() => {
+                           manualControlModal.classList.remove('open');
+                           document.querySelector('.preview-container').style.display = 'block';
+                        }, 2000);
+
+                    } catch (error) {
+                        showToast(`Sell All Failed: ${error.message}`, 'error', 8000);
+                        sellAllBtn.disabled = false; 
+                        devSellBtn.disabled = false;
+                        if(pumpsRemaining > 0) pumpOneBtn.disabled = false;
+                        sellAllBtn.textContent = "Sell All";
+                    }
+                });
+
+                // --- 5. UI INITIALIZATION & HELPER FUNCTIONS ---
+                document.querySelectorAll(".nav-link, .footer-nav-link, #logo-link").forEach((link) => {
+                    link.addEventListener("click", (e) => {
+                        e.preventDefault();
+                        const pageId = link.id === "logo-link" ? "create-coin-section" : link.getAttribute("data-page");
+                        showPage(pageId);
+                    });
+                });
+                mobileMenuToggle.addEventListener("click", () => {
+                    mainNav.classList.toggle("mobile-open");
+                    mobileMenuToggle.classList.toggle("open");
+                });
+
+                requiredInputs.forEach((input) => input.addEventListener("input", validateForm));
+
+                document.addEventListener("click", (e) => {
+                    if (!userMenu.contains(e.target)) {
+                        userMenuToggle.classList.remove("open");
+                        document.getElementById("wallet-dropdown").classList.remove("open");
+                    }
+                });
+
+                const copyAddressBtn = document.getElementById("copy-address-btn");
+                const privateKeyToggle = document.getElementById("private-key-toggle");
+                const copyPkBtn = document.getElementById("copy-pk-btn");
+                copyAddressBtn.addEventListener("click", () => {
+                    if (userWalletAddress) {
+                        navigator.clipboard.writeText(userWalletAddress);
+                        showToast("Deposit address copied!", "success");
+                    } else {
+                        showToast("Create a wallet first.", "info");
+                    }
+                });
+                privateKeyToggle.addEventListener("click", () => {
+                    if (!userPrivateKey) return showToast("Create a wallet first.", "info");
+                    isPkVisible = !isPkVisible;
+                    const display = document.getElementById("private-key-display");
+                    const text = document.getElementById("private-key-text");
+                    display.style.display = isPkVisible ? "flex" : "none";
+                    text.textContent = isPkVisible ? userPrivateKey : "";
+                    privateKeyToggle.querySelector("span").textContent = isPkVisible ? "Hide Private Key" : "View Private Key";
+                });
+                copyPkBtn.addEventListener("click", (e) => {
+                    e.stopPropagation();
+                    navigator.clipboard.writeText(userPrivateKey);
+                    showToast("Private key copied!", "success");
+                });
+
+                function setupDropdown(toggleId, contentId) {
+                    const toggle = document.getElementById(toggleId);
+                    const content = document.getElementById(contentId);
+                    if (toggle && content)
+                        toggle.addEventListener("click", () => {
+                            toggle.classList.toggle("open");
+                            content.classList.toggle("open");
+                        });
+                }
+                setupDropdown("socials-toggle", "socials-content");
+                setupDropdown("advanced-toggle", "advanced-content");
+
+                function handleFileSelect(file, uploaderElement) {
+                    if (!file) return;
+                    const reader = new FileReader();
+                    const isImage = file.type.startsWith("image/");
+                    reader.onload = (e) => {
+                        const mediaUrl = e.target.result;
+                        const elements = {
+                            img: uploaderElement.querySelector("#image-preview"),
+                            vid: uploaderElement.querySelector("#video-preview"),
+                            rightImg: document.getElementById("preview-image"),
+                            rightVid: document.getElementById("preview-video"),
+                            placeholder: document.getElementById("preview-box-content"),
+                            uploaderContent: uploaderElement.querySelector(".uploader-content"),
+                        };
+                        uploaderElement.classList.add("has-file");
+                        if (elements.uploaderContent) elements.uploaderContent.style.display = "none";
+                        if (elements.placeholder) elements.placeholder.style.display = "none";
+                        [elements.img, elements.vid, elements.rightImg, elements.rightVid].forEach((el) => { if (el) el.style.display = "none"; });
+                        const displayEl = isImage ? elements.img : elements.vid;
+                        const rightDisplayEl = isImage ? elements.rightImg : elements.rightVid;
+                        if (displayEl) { displayEl.src = mediaUrl; displayEl.style.display = "block"; }
+                        if (rightDisplayEl) { rightDisplayEl.src = mediaUrl; rightDisplayEl.style.display = "block"; }
+                    };
+                    reader.readAsDataURL(file);
+                }
+                function setupUploader(uploaderId) {
+                    const uploader = document.getElementById(uploaderId);
+                    if (!uploader) return;
+                    const fileInput = uploader.querySelector(".file-input");
+                    const triggerInput = () => fileInput.click();
+                    uploader.querySelector(".select-file-btn")?.addEventListener("click", (e) => { e.stopPropagation(); triggerInput(); });
+                    uploader.addEventListener("click", () => { if (!uploader.classList.contains("has-file")) triggerInput(); });
+                    uploader.querySelector(".replace-file-btn")?.addEventListener("click", (e) => { e.stopPropagation(); triggerInput(); });
+                    ["dragover", "dragleave", "drop"].forEach((ev) => uploader.addEventListener(ev, (e) => { e.preventDefault(); e.stopPropagation(); }));
+                    uploader.addEventListener("dragover", () => uploader.classList.add("dragover"));
+                    uploader.addEventListener("dragleave", () => uploader.classList.remove("dragover"));
+                    uploader.addEventListener("drop", (e) => {
+                        uploader.classList.remove("dragover");
+                        if (e.dataTransfer.files.length) {
+                            fileInput.files = e.dataTransfer.files;
+                            handleFileSelect(fileInput.files[0], uploader);
+                            validateForm();
+                        }
+                    });
+                    fileInput.addEventListener("change", () => {
+                        if (fileInput.files.length) {
+                            handleFileSelect(fileInput.files[0], uploader);
+                            validateForm();
+                        }
+                    });
+                }
+                setupUploader("main-uploader");
+
+                const coinNameInput = document.getElementById("coin-name");
+                const tickerInput = document.getElementById("ticker");
+                const descriptionInput = document.getElementById("description");
+                function updatePreviewText() {
+                    document.getElementById("preview-name").textContent = coinNameInput.value.trim() || "Your Coin Name";
+                    document.getElementById("preview-ticker").textContent = tickerInput.value.trim() ? `$${tickerInput.value.trim().toUpperCase()}` : "$TICKER";
+                    document.getElementById("preview-description").textContent = descriptionInput.value.trim() || "A short, effective description of your coin...";
+                }
+                [coinNameInput, tickerInput, descriptionInput].forEach((el) => el.addEventListener("input", updatePreviewText));
+
+                function updateSliderFill(slider) {
+                    const percentage = ((slider.value - slider.min) / (slider.max - slider.min)) * 100;
+                    slider.style.background = `linear-gradient(to right, var(--accent-green) ${percentage}%, var(--border-color-light) ${percentage}%)`;
+                }
+                function setupSlider(sliderId, valueId, unit, decimals = 0) {
+                    const slider = document.getElementById(sliderId);
+                    const valueDisplay = document.getElementById(valueId);
+                    if (!slider) return { slider: null, update: () => {} };
+                    const update = () => {
+                        if (valueDisplay) valueDisplay.textContent = `${parseFloat(slider.value).toFixed(decimals)} ${unit}`;
+                        updateSliderFill(slider);
+                    };
+                    slider.addEventListener("input", update);
+                    update();
+                    return { slider, update };
+                }
+                const { slider: devBuySlider } = setupSlider("dev-buy-slider", "dev-buy-value", "SOL", 1);
+                const { slider: walletsSlider } = setupSlider("pump-wallets-slider", "wallets-value", "Wallets");
+                const { slider: totalSolSlider } = setupSlider("total-sol-slider", "sol-value", "SOL", 1);
+                const { slider: firstBuySolSlider } = setupSlider("first-buy-sol-slider", "first-buy-sol-value", "SOL", 1);
+                const { slider: dipWalletsSlider } = setupSlider("dip-wallets-slider", "dip-wallets-value", "Wallets");
+                setupSlider("first-buy-delay-slider", "first-buy-delay-value", "sec");
+                setupSlider("dip-trigger-slider", "dip-trigger-value", "%");
+
+                const firstMoverToggleAdv = document.querySelector("#first-mover-module .adv-toggle");
+                function updateMasterSliders() {
+                    if (!devBuySlider) return;
+                    const devBuy = parseFloat(devBuySlider.value);
+                    const totalPump = parseFloat(totalSolSlider.value);
+                    const firstMoverCost = firstMoverToggleAdv.checked ? parseFloat(firstBuySolSlider.value) : 0;
+                    const totalWallets = parseInt(walletsSlider.value, 10);
+
+                    document.getElementById("sol-per-wallet-value").textContent = totalWallets > 0 ? `${(totalPump / totalWallets).toFixed(3)} SOL` : "0.000 SOL";
+                    document.getElementById("total-cost-value").textContent = `${(devBuy + totalPump + firstMoverCost).toFixed(2)} SOL`;
+                }
+                [devBuySlider, totalSolSlider, walletsSlider, firstBuySolSlider, firstMoverToggleAdv].forEach((el) => {
+                    if (el) el.addEventListener("input", updateMasterSliders);
+                });
+
+                const advToggles = document.querySelectorAll(".adv-toggle");
+                advToggles.forEach((toggle) => {
+                    const module = toggle.closest(".adv-feature-module");
+                    const updateModuleState = () => module.classList.toggle("disabled", !toggle.checked);
+                    toggle.addEventListener("change", () => {
+                        updateModuleState();
+                        document.getElementById("adv-status-dot").classList.toggle("active", Array.from(advToggles).some((t) => t.checked));
+                        updateMasterSliders();
+                    });
+                    updateModuleState();
+                });
+
+                // --- 6. INITIAL PAGE LOAD CALLS ---
+                const pageIdMap = { create: "create-coin-section", about: "about-section", "how-it-works": "how-it-works-section", fees: "fees-section" };
+                showPage(pageIdMap[window.location.hash.substring(1)] || "create-coin-section");
+                validateForm();
+                updatePreviewText();
+                updateMasterSliders();
+                updateDescription();
+                fetchSolPrice();
+                setInterval(fetchSolPrice, 60000);
+            });
+        </script>
+    </body>
+</html>
